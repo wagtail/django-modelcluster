@@ -395,6 +395,19 @@ class FlatValuesListIterable(FakeQuerySetIterable):
             )
 
 
+class FakeQuery:
+    """
+    Minimal stand-in for django.db.models.sql.Query, exposing only the attributes
+    that Django inspects on querysets passed to it (e.g. in
+    BaseModelFormSet.get_queryset). Deliberately not a real Query, so that code
+    expecting to compile it into SQL (e.g. Subquery) fails loudly instead of
+    silently querying the whole table.
+    """
+
+    # Slicing a FakeQuerySet returns a list, never a FakeQuerySet
+    is_sliced = False
+
+
 class FakeQuerySet(object):
     def __init__(self, model, results):
         self.model = model
@@ -609,3 +622,4 @@ class FakeQuerySet(object):
 
     ordered = True  # results are returned in a consistent order
     totally_ordered = True
+    query = FakeQuery()

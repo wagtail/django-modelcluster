@@ -18,7 +18,11 @@ repos:
     rev: "v2.31.3"
     hooks:
       - id: pyproject-fmt
-        args: ["--max-supported-python=3.15"]
+        args:
+          [
+            "--max-supported-python=3.15",
+            "--skip-wrap-for-keys=project.description",
+          ]
   - repo: https://github.com/adamchainz/django-upgrade
     rev: "1.33.0"
     hooks:

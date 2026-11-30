@@ -15,10 +15,10 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Set up Python 3.14
+      - name: Set up Python 3.15
         uses: actions/setup-python@v6
         with:
-          python-version: 3.14
+          python-version: 3.15
 
       - name: Run pre-commit
         run: |
@@ -56,13 +56,13 @@ jobs:
             database: "sqlite3"
             psycopg: "psycopg2>=2.9.2"
             experimental: false
-          - python: "3.14"
-            django: "git+https://github.com/django/django.git@stable/6.0.x#egg=Django"
+          - python: "3.15"
+            django: "git+https://github.com/django/django.git@stable/6.1.x#egg=Django"
             taggit: "django-taggit>=2.1.0"
             database: "sqlite3"
             psycopg: "psycopg2>=2.9.2"
             experimental: true
-          - python: "3.14"
+          - python: "3.15"
             django: "git+https://github.com/django/django.git@main#egg=Django"
             taggit: "django-taggit>=2.1.0"
             database: "postgresql"

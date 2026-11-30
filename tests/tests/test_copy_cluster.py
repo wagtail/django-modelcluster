@@ -1,9 +1,7 @@
 from django.test import TestCase
 
 from modelcluster.models import get_all_child_relations
-
 from tests.models import Album, Article, Author, Band, BandMember, Category, Song
-
 
 # Get child relations
 band_child_rels_by_model = {

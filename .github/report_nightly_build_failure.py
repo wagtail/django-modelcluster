@@ -14,7 +14,7 @@ if "SLACK_WEBHOOK_URL" in os.environ:
     run_id = os.environ["GITHUB_RUN_ID"]
     url = f"https://github.com/{repository}/actions/runs/{run_id}"
 
-    print("Reporting to #nightly-build-failures slack channel")  # noqa: T201
+    print("Reporting to #nightly-build-failures slack channel")
     response = requests.post(
         os.environ["SLACK_WEBHOOK_URL"],
         json={
@@ -22,9 +22,9 @@ if "SLACK_WEBHOOK_URL" in os.environ:
         },
     )
 
-    print(f"Slack responded with: {response}")  # noqa: T201
+    print(f"Slack responded with: {response}")
 
 else:
-    print(  # noqa: T201
+    print(
         "Unable to report to #nightly-build-failures slack channel because SLACK_WEBHOOK_URL is not set"
     )

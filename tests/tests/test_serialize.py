@@ -1,29 +1,27 @@
-from __future__ import unicode_literals
-
-import json
 import datetime
+import json
 
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from django.utils import timezone
 
 from tests.models import (
-    Band,
-    BandMember,
     Album,
-    Place,
-    Restaurant,
-    SeafoodRestaurant,
-    Dish,
-    MenuItem,
-    Chef,
-    Wine,
-    Review,
-    Log,
-    Document,
     Article,
     Author,
+    Band,
+    BandMember,
     Category,
+    Chef,
+    Dish,
+    Document,
+    Log,
+    MenuItem,
+    Place,
+    Restaurant,
+    Review,
+    SeafoodRestaurant,
+    Wine,
 )
 
 

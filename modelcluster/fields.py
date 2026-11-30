@@ -1,21 +1,17 @@
-from __future__ import unicode_literals
-
 from django import VERSION as DJANGO_VERSION
 from django.core import checks
 from django.db import IntegrityError, connections, router
 from django.db.models import CASCADE
-from django.db.models.fields.related import ForeignKey, ManyToManyField
+from django.db.models.fields.related import (
+    ForeignKey,
+    ManyToManyDescriptor,
+    ManyToManyField,
+    ReverseManyToOneDescriptor,
+)
 from django.utils.functional import cached_property
 
-from django.db.models.fields.related import (
-    ReverseManyToOneDescriptor,
-    ManyToManyDescriptor,
-)
-
-
-from modelcluster.utils import sort_by_fields
-
 from modelcluster.queryset import FakeQuerySet
+from modelcluster.utils import sort_by_fields
 
 
 def create_deferring_foreign_related_manager(related, original_manager_cls):

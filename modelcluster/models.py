@@ -1,15 +1,13 @@
-from __future__ import unicode_literals
-
-import json
 import datetime
+import json
 
+from django.conf import settings
 from django.core.exceptions import FieldDoesNotExist
+from django.core.serializers.json import DjangoJSONEncoder
 from django.db import models, transaction
 from django.db.models.fields.related import ForeignObjectRel
-from django.utils.encoding import is_protected_type
-from django.core.serializers.json import DjangoJSONEncoder
-from django.conf import settings
 from django.utils import timezone
+from django.utils.encoding import is_protected_type
 
 from modelcluster.fields import ParentalKey, ParentalManyToManyField
 
@@ -24,11 +22,11 @@ def get_field_value(field, model):
             if timezone.is_naive(value):
                 default_timezone = timezone.get_default_timezone()
                 value = timezone.make_aware(value, default_timezone).astimezone(
-                    datetime.timezone.utc
+                    datetime.UTC
                 )
             else:
                 # convert to UTC
-                value = timezone.localtime(value, datetime.timezone.utc)
+                value = timezone.localtime(value, datetime.UTC)
 
         if is_protected_type(value):
             return value

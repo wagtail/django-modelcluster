@@ -2,7 +2,6 @@ import datetime
 
 from django import forms
 
-
 TIMEFIELD_TRANSFORM_EXPRESSIONS = {"hour", "minute", "second"}
 DATEFIELD_TRANSFORM_EXPRESSIONS = {
     "year",
@@ -57,11 +56,7 @@ def derive_from_time(value, expr):
         return value.minute
     if expr == "second":
         return value.second
-    raise ValueError(
-        "Expression '{expression}' is not supported for {value}".format(
-            expression=expr, value=repr(value)
-        )
-    )
+    raise ValueError(f"Expression '{expr}' is not supported for {value!r}")
 
 
 def derive_from_date(value, expr):
@@ -89,11 +84,7 @@ def derive_from_date(value, expr):
         return value.isoweekday()
     if expr == "quarter":
         return (value.month - 1) // 3 + 1
-    raise ValueError(
-        "Expression '{expression}' is not supported for {value}".format(
-            expression=expr, value=repr(value)
-        )
-    )
+    raise ValueError(f"Expression '{expr}' is not supported for {value!r}")
 
 
 def derive_from_datetime(value, expr):
@@ -110,8 +101,4 @@ def derive_from_datetime(value, expr):
         return derive_from_time(value, expr)
     if expr in DATEFIELD_TRANSFORM_EXPRESSIONS:
         return derive_from_date(value, expr)
-    raise ValueError(
-        "Expression '{expression}' is not supported for {value}".format(
-            expression=expr, value=repr(value)
-        )
-    )
+    raise ValueError(f"Expression '{expr}' is not supported for {value!r}")

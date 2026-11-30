@@ -1,5 +1,3 @@
-from __future__ import unicode_literals
-
 import re
 
 from django.core.exceptions import FieldDoesNotExist
@@ -280,7 +278,7 @@ def test_regex(model, attribute_name, regex_string):
 
 
 def test_iregex(model, attribute_name, regex_string):
-    regex = re.compile(regex_string, re.I)
+    regex = re.compile(regex_string, re.IGNORECASE)
 
     def _test(obj):
         try:
@@ -408,7 +406,7 @@ class FakeQuery:
     is_sliced = False
 
 
-class FakeQuerySet(object):
+class FakeQuerySet:
     def __init__(self, model, results):
         self.model = model
         self.results = results

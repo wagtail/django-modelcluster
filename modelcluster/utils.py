@@ -1,6 +1,7 @@
 import datetime
-from functools import lru_cache
 import random
+from functools import cache
+
 from django.core.exceptions import FieldDoesNotExist
 from django.db.models import (
     DateField,
@@ -12,7 +13,6 @@ from django.db.models import (
 )
 
 from modelcluster import datetime_utils
-
 
 REL_DELIMETER = "__"
 
@@ -26,7 +26,7 @@ class NullRelationshipValueEncountered(Exception):
 
 
 class TraversedRelationship:
-    __slots__ = ["from_model", "field"]
+    __slots__ = ["field", "from_model"]
 
     def __init__(self, from_model, field):
         self.from_model = from_model
@@ -41,7 +41,7 @@ class TraversedRelationship:
         return self.field.target_model
 
 
-@lru_cache(maxsize=None)
+@cache
 def get_model_field(model, name):
     """
     Returns a model field matching the supplied ``name``, which can include
@@ -65,16 +65,11 @@ def get_model_field(model, name):
         if field is not None:
             if isinstance(field, (ManyToManyField, ManyToManyRel)):
                 raise ManyToManyTraversalError(
-                    "The lookup '{name}' from {model} cannot be replicated "
-                    "by modelcluster, because the '{field_name}' "
-                    "relationship from {subject_model} is a many-to-many, "
+                    f"The lookup '{name}' from {model} cannot be replicated "
+                    f"by modelcluster, because the '{field_name}' "
+                    f"relationship from {subject_model} is a many-to-many, "
                     "and traversal is only supported for one-to-one or "
-                    "many-to-one relationships.".format(
-                        name=name,
-                        model=model,
-                        field_name=field_name,
-                        subject_model=subject_model,
-                    )
+                    "many-to-one relationships."
                 )
             elif getattr(field, "related_model", None):
                 traversals.append(TraversedRelationship(subject_model, field))
@@ -170,22 +165,15 @@ def extract_field_value(
                 if suppress_nullrelationshipvalueencountered:
                     return None
                 raise NullRelationshipValueEncountered(
-                    "'{key}' cannot be reached for {obj} because {model_class}.{field_name} "
-                    "is null.".format(
-                        key=key,
-                        obj=repr(obj),
-                        model_class=latest_obj._meta.label,
-                        field_name=segment,
-                    )
+                    f"'{key}' cannot be reached for {obj!r} because {latest_obj._meta.label}.{segment} "
+                    "is null."
                 )
             source = value
         elif suppress_fielddoesnotexist:
             return None
         else:
             raise FieldDoesNotExist(
-                "'{name}' is not a valid field name for {model}".format(
-                    name=segment, model=type(source)
-                )
+                f"'{segment}' is not a valid field name for {type(source)}"
             )
     if pk_only and hasattr(value, "pk"):
         return value.pk

@@ -1,12 +1,11 @@
-from __future__ import unicode_literals
-
 from django.test import TestCase
+
 from modelcluster.forms import (
     ClusterForm,
-    transientmodelformset_factory,
     childformset_factory,
+    transientmodelformset_factory,
 )
-from tests.models import NewsPaper, Article, Author, Band, BandMember, Album, Song
+from tests.models import Album, Article, Author, Band, BandMember, NewsPaper, Song
 
 
 class TransientFormsetTest(TestCase):

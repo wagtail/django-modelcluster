@@ -1,17 +1,16 @@
-from __future__ import unicode_literals
-
 from itertools import chain
-from django.forms import ValidationError
+
 from django.core.exceptions import NON_FIELD_ERRORS
+from django.db.models.fields.related import ForeignObjectRel
+from django.forms import ValidationError
 from django.forms.models import (
     BaseModelFormSet,
-    modelformset_factory,
     ModelForm,
-    _get_foreign_key,
     ModelFormMetaclass,
     ModelFormOptions,
+    _get_foreign_key,
+    modelformset_factory,
 )
-from django.db.models.fields.related import ForeignObjectRel
 from django.utils.html import format_html_join
 
 from modelcluster.fields import ParentalManyToManyField
@@ -109,7 +108,7 @@ class BaseChildFormSet(BaseTransientModelFormSet):
         # if model has a sort_order_field defined, assign order indexes to the attribute
         # named in it
         if self.can_order and hasattr(self.model, "sort_order_field"):
-            sort_order_field = getattr(self.model, "sort_order_field")
+            sort_order_field = self.model.sort_order_field
             for i, form in enumerate(self.ordered_forms):
                 setattr(form.instance, sort_order_field, i)
 

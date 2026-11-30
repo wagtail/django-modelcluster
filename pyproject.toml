@@ -13,7 +13,7 @@ authors = [
   { name = "Matthew Westcott", email = "matthew.westcott@torchbox.com" },
   { name = "Wagtail Team", email = "hello@wagtail.org" },
 ]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 classifiers = [
   "Development Status :: 5 - Production/Stable",
   "Environment :: Web Environment",
@@ -22,7 +22,6 @@ classifiers = [
   "Operating System :: OS Independent",
   "Programming Language :: Python",
   "Programming Language :: Python :: 3 :: Only",
-  "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
@@ -30,7 +29,7 @@ classifiers = [
   "Programming Language :: Python :: 3.15",
 ]
 dependencies = [
-  "django>=4.2",
+  "django>=5.2",
 ]
 optional-dependencies.taggit = [ "django-taggit>=3.1" ]
 urls.Changelog = "https://github.com/wagtail/django-modelcluster/blob/main/CHANGELOG.txt"

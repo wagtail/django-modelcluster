@@ -2,7 +2,6 @@ from django.db.utils import IntegrityError
 from django.test import TestCase
 
 from modelcluster.models import get_all_child_relations
-
 from tests.models import Album, Band, BandMember, Song
 
 # Get child relations

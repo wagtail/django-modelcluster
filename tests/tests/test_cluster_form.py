@@ -1,27 +1,26 @@
-from __future__ import unicode_literals
+import datetime
 
 from django import VERSION as DJANGO_VERSION
 from django.core.exceptions import ValidationError
+from django.forms import CharField, Textarea
+from django.forms.widgets import FileInput, TextInput
 from django.test import TestCase
-from tests.models import (
-    Band,
-    BandMember,
-    Album,
-    Log,
-    Restaurant,
-    Article,
-    Author,
-    Document,
-    Gallery,
-    Song,
-    Comment,
-)
-from modelcluster.forms import ClusterForm
-from django.forms import Textarea, CharField
-from django.forms.widgets import TextInput, FileInput
 from django.utils.safestring import SafeString
 
-import datetime
+from modelcluster.forms import ClusterForm
+from tests.models import (
+    Album,
+    Article,
+    Author,
+    Band,
+    BandMember,
+    Comment,
+    Document,
+    Gallery,
+    Log,
+    Restaurant,
+    Song,
+)
 
 
 class ClusterFormTest(TestCase):

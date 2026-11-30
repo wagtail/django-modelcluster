@@ -15,17 +15,21 @@ repos:
       - id: check-yaml
       - id: debug-statements
   - repo: https://github.com/tox-dev/pyproject-fmt
-    rev: "v2.21.1"
+    rev: "v2.31.3"
     hooks:
       - id: pyproject-fmt
-        args: ["--max-supported-python=3.15"]
+        args:
+          [
+            "--max-supported-python=3.15",
+            "--skip-wrap-for-keys=project.description",
+          ]
   - repo: https://github.com/adamchainz/django-upgrade
-    rev: "1.30.0"
+    rev: "1.33.0"
     hooks:
       - id: django-upgrade
-        args: [--target-version, "4.2"]
+        args: [--target-version, "5.2"]
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: "v0.15.11"
+    rev: "v0.17.6"
     hooks:
       - id: ruff-check
         args: [--fix, --exit-non-zero-on-fix]
@@ -35,3 +39,8 @@ repos:
     hooks:
       - id: prettier
         types_or: [json, yaml, markdown, bash, editorconfig, toml]
+  - repo: https://github.com/zizmorcore/zizmor-pre-commit
+    rev: v1.33.1
+    hooks:
+      - id: zizmor
+        args: [--persona=pedantic]

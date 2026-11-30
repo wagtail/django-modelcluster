@@ -1,21 +1,17 @@
-from __future__ import unicode_literals
-
 from django import VERSION as DJANGO_VERSION
 from django.core import checks
 from django.db import IntegrityError, connections, router
 from django.db.models import CASCADE
-from django.db.models.fields.related import ForeignKey, ManyToManyField
+from django.db.models.fields.related import (
+    ForeignKey,
+    ManyToManyDescriptor,
+    ManyToManyField,
+    ReverseManyToOneDescriptor,
+)
 from django.utils.functional import cached_property
 
-from django.db.models.fields.related import (
-    ReverseManyToOneDescriptor,
-    ManyToManyDescriptor,
-)
-
-
-from modelcluster.utils import sort_by_fields
-
 from modelcluster.queryset import FakeQuerySet
+from modelcluster.utils import sort_by_fields
 
 
 def create_deferring_foreign_related_manager(related, original_manager_cls):
@@ -100,9 +96,9 @@ def create_deferring_foreign_related_manager(related, original_manager_cls):
 
             rel_obj_attr = rel_field.get_local_related_value
             instance_attr = rel_field.get_foreign_related_value
-            instances_dict = dict((instance_attr(inst), inst) for inst in instances)
+            instances_dict = {instance_attr(inst): inst for inst in instances}
 
-            query = {"%s__in" % rel_field.name: instances}
+            query = {f"{rel_field.name}__in": instances}
             qs = queryset.filter(**query)
             # Since we just bypassed this class' get_queryset(), we must manage
             # the reverse relation manually.
@@ -217,7 +213,7 @@ def create_deferring_foreign_related_manager(related, original_manager_cls):
             """
             if self.instance.pk is None:
                 raise IntegrityError(
-                    "Cannot commit relation %r on an unsaved model" % relation_name
+                    f"Cannot commit relation {relation_name!r} on an unsaved model"
                 )
 
             try:
@@ -376,7 +372,7 @@ def create_deferring_forward_many_to_many_manager(rel, original_manager_cls):
             queryset._add_hints(instance=instances[0])
             queryset = queryset.using(queryset._db or self._db)
 
-            query = {"%s__in" % query_field_name: instances}
+            query = {f"{query_field_name}__in": instances}
             queryset = queryset._next_is_sticky().filter(**query)
 
             fk = self.through._meta.get_field(source_field_name)
@@ -387,8 +383,7 @@ def create_deferring_forward_many_to_many_manager(rel, original_manager_cls):
 
             queryset = queryset.extra(
                 select={
-                    "_prefetch_related_val_%s" % f.attname: "%s.%s"
-                    % (qn(join_table), qn(f.column))
+                    f"_prefetch_related_val_{f.attname}": f"{qn(join_table)}.{qn(f.column)}"
                     for f in fk.local_related_fields
                 }
             )
@@ -396,7 +391,7 @@ def create_deferring_forward_many_to_many_manager(rel, original_manager_cls):
             return (
                 queryset,
                 lambda result: tuple(
-                    getattr(result, "_prefetch_related_val_%s" % f.attname)
+                    getattr(result, f"_prefetch_related_val_{f.attname}")
                     for f in fk.local_related_fields
                 ),
                 lambda inst: tuple(
@@ -449,8 +444,8 @@ def create_deferring_forward_many_to_many_manager(rel, original_manager_cls):
             for target in new_items:
                 if target.pk is None:
                     raise ValueError(
-                        '"%r" needs to have a primary key value before '
-                        "it can be added to a parental many-to-many relation." % target
+                        f'"{target!r}" needs to have a primary key value before '
+                        "it can be added to a parental many-to-many relation."
                     )
                 item_matched = False
                 for i, item in enumerate(items):
@@ -518,7 +513,7 @@ def create_deferring_forward_many_to_many_manager(rel, original_manager_cls):
             """
             if not self.instance.pk:
                 raise IntegrityError(
-                    "Cannot commit relation %r on an unsaved model" % relation_name
+                    f"Cannot commit relation {relation_name!r} on an unsaved model"
                 )
 
             try:

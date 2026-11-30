@@ -1,9 +1,7 @@
 from django.test import TestCase
 
 from modelcluster.models import get_all_child_relations
-
 from tests.models import Album, Article, Author, Band, BandMember, Category, Song
-
 
 # Get child relations
 band_child_rels_by_model = {
@@ -104,7 +102,7 @@ class TestCopyCluster(TestCase):
         beatles = Band(name="The Beatles", albums=[old_album])
         beatles.save()
 
-        beatles_clone, child_object_map = beatles.copy_cluster()
+        beatles_clone, _ = beatles.copy_cluster()
         new_album = beatles_clone.albums.get(name="Please Please Me")
         new_song_1 = new_album.songs.get(name="I Saw Her Standing There")
         old_song_1 = old_album.songs.get(name="I Saw Her Standing There")

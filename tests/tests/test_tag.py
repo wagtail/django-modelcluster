@@ -1,5 +1,3 @@
-from __future__ import unicode_literals
-
 from django import VERSION as DJANGO_VERSION
 from django.test import TestCase, override_settings
 from taggit import VERSION as TAGGIT_VERSION
@@ -142,7 +140,7 @@ class TagTest(TestCase):
         reloaded_mission_burrito = Place.objects.get(pk=mission_burrito.pk)
         self.assertEqual(
             set(reloaded_mission_burrito.tags.all()),
-            set([Tag.objects.get(name="burrito"), Tag.objects.get(name="fajita")]),
+            {Tag.objects.get(name="burrito"), Tag.objects.get(name="fajita")},
         )
 
     def test_create_with_tags_with_plain_taggable_manager(self):
@@ -161,7 +159,7 @@ class TagTest(TestCase):
         reloaded_mission_burrito = NonClusterPlace.objects.get(pk=mission_burrito.pk)
         self.assertEqual(
             set(reloaded_mission_burrito.tags.all()),
-            set([Tag.objects.get(name="burrito"), Tag.objects.get(name="fajita")]),
+            {Tag.objects.get(name="burrito"), Tag.objects.get(name="fajita")},
         )
 
     def test_render_tag_form(self):

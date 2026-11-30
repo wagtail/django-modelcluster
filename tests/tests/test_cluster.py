@@ -1,35 +1,32 @@
-from __future__ import unicode_literals
-
 import datetime
 import itertools
 
-from django.test import TestCase
 from django.db import IntegrityError
 from django.db.models import Prefetch, Q
+from django.test import TestCase
 
 from modelcluster.models import get_all_child_relations
 from modelcluster.queryset import FakeQuerySet
 from modelcluster.utils import ManyToManyTraversalError
-
 from tests.models import (
-    Band,
-    BandMember,
-    Chef,
-    Feature,
-    Place,
-    Restaurant,
-    Review,
     Album,
-    RecordLabel,
     Article,
     Author,
+    Band,
+    BandMember,
     Category,
-    Person,
-    Room,
+    Chef,
+    Dish,
+    Feature,
     House,
     Log,
-    Dish,
     MenuItem,
+    Person,
+    Place,
+    RecordLabel,
+    Restaurant,
+    Review,
+    Room,
     Wine,
 )
 
@@ -1423,6 +1420,7 @@ class ClusterTest(TestCase):
     def test_parental_key_checks_clusterable_model(self):
         from django.core import checks
         from django.db import models
+
         from modelcluster.fields import ParentalKey
 
         class Instrument(models.Model):
@@ -1454,6 +1452,7 @@ class ClusterTest(TestCase):
     def test_parental_key_checks_related_name_is_not_plus(self):
         from django.core import checks
         from django.db import models
+
         from modelcluster.fields import ParentalKey
 
         class Instrument(models.Model):
@@ -1482,6 +1481,7 @@ class ClusterTest(TestCase):
     def test_parental_key_checks_target_is_resolved_as_class(self):
         from django.core import checks
         from django.db import models
+
         from modelcluster.fields import ParentalKey
 
         class Instrument(models.Model):
@@ -1510,8 +1510,8 @@ class ClusterTest(TestCase):
 class GetAllChildRelationsTest(TestCase):
     def test_get_all_child_relations(self):
         self.assertEqual(
-            set([rel.name for rel in get_all_child_relations(Restaurant)]),
-            set(["tagged_items", "reviews", "menu_items"]),
+            {rel.name for rel in get_all_child_relations(Restaurant)},
+            {"tagged_items", "reviews", "menu_items"},
         )
 
 
@@ -1669,12 +1669,12 @@ class ParentalM2MTest(TestCase):
         authors_field = Article._meta.get_field("authors")
         self.assertEqual(
             set(authors_field.value_from_object(self.article)),
-            set([self.author_1, self.author_2]),
+            {self.author_1, self.author_2},
         )
         self.article.save()
         self.assertEqual(
             set(authors_field.value_from_object(self.article)),
-            set([self.author_1, self.author_2]),
+            {self.author_1, self.author_2},
         )
 
 

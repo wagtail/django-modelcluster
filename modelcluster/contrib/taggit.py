@@ -1,15 +1,11 @@
-from __future__ import unicode_literals
-from __future__ import absolute_import
-
 from taggit import VERSION as TAGGIT_VERSION
 from taggit.managers import TaggableManager, _TaggableManager
 from taggit.utils import require_instance_manager
 
 from modelcluster.queryset import FakeQuerySet
 
-
 if TAGGIT_VERSION < (0, 20, 0):
-    raise Exception(
+    raise Exception(  # noqa: TRY002
         "modelcluster.contrib.taggit requires django-taggit version 0.20 or above"
     )
 

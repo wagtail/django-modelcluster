@@ -1,17 +1,16 @@
-from __future__ import unicode_literals
-
 from itertools import chain
-from django.forms import ValidationError
+
 from django.core.exceptions import NON_FIELD_ERRORS
+from django.db.models.fields.related import ForeignObjectRel
+from django.forms import ValidationError
 from django.forms.models import (
     BaseModelFormSet,
-    modelformset_factory,
     ModelForm,
-    _get_foreign_key,
     ModelFormMetaclass,
     ModelFormOptions,
+    _get_foreign_key,
+    modelformset_factory,
 )
-from django.db.models.fields.related import ForeignObjectRel
 from django.utils.html import format_html_join
 
 from modelcluster.fields import ParentalManyToManyField
@@ -25,7 +24,7 @@ class BaseTransientModelFormSet(BaseModelFormSet):
         # Need to override _construct_form to avoid calling to_python on an empty string PK value
 
         if self.is_bound and i < self.initial_form_count():
-            pk_key = "%s-%s" % (self.add_prefix(i), self.model._meta.pk.name)
+            pk_key = f"{self.add_prefix(i)}-{self.model._meta.pk.name}"
             pk = self.data[pk_key]
             if pk == "":
                 kwargs["instance"] = self.model()
@@ -109,7 +108,7 @@ class BaseChildFormSet(BaseTransientModelFormSet):
         # if model has a sort_order_field defined, assign order indexes to the attribute
         # named in it
         if self.can_order and hasattr(self.model, "sort_order_field"):
-            sort_order_field = getattr(self.model, "sort_order_field")
+            sort_order_field = self.model.sort_order_field
             for i, form in enumerate(self.ordered_forms):
                 setattr(form.instance, sort_order_field, i)
 
@@ -365,7 +364,7 @@ class ClusterForm(ModelForm, metaclass=ClusterFormMetaclass):
         self.formsets = {}
         for rel_name, formset_class in self.__class__.formsets.items():
             if prefix:
-                formset_prefix = "%s-%s" % (prefix, rel_name)
+                formset_prefix = f"{prefix}-{rel_name}"
             else:
                 formset_prefix = rel_name
 

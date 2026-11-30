@@ -3,8 +3,8 @@ import os
 import shutil
 import sys
 
-from django.core.management import execute_from_command_line
 from django.conf import settings
+from django.core.management import execute_from_command_line
 
 os.environ["DJANGO_SETTINGS_MODULE"] = "tests.settings"
 

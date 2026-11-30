@@ -1,29 +1,27 @@
-from __future__ import unicode_literals
-
-import json
 import datetime
+import json
 
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from django.utils import timezone
 
 from tests.models import (
-    Band,
-    BandMember,
     Album,
-    Place,
-    Restaurant,
-    SeafoodRestaurant,
-    Dish,
-    MenuItem,
-    Chef,
-    Wine,
-    Review,
-    Log,
-    Document,
     Article,
     Author,
+    Band,
+    BandMember,
     Category,
+    Chef,
+    Dish,
+    Document,
+    Log,
+    MenuItem,
+    Place,
+    Restaurant,
+    Review,
+    SeafoodRestaurant,
+    Wine,
 )
 
 
@@ -113,8 +111,8 @@ class SerializeTest(TestCase):
         authors = {}
         categories = {}
         for i in range(1, 6):
-            authors[i] = Author.objects.create(name="Author %d" % i)
-            categories[i] = Category.objects.create(name="Category %d" % i)
+            authors[i] = Author.objects.create(name=f"Author {i}")
+            categories[i] = Category.objects.create(name=f"Category {i}")
 
         article = Article.from_serializable_data(
             {

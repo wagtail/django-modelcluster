@@ -1,6 +1,10 @@
 Changelog
 =========
 
+6.5.1 (30.11.2026)
+~~~~~~~~~~~~~~~~~~
+* Fix: Add `query` attribute to `FakeQuerySet` for compatibility with model formsets in Django 6.1.4 and 6.2 (Sage Abdullah, Storm Heg)
+
 6.5 (01.05.2026)
 ~~~~~~~~~~~~~~~~
 * Preliminary Django 6.1 support (Sage Abdullah)

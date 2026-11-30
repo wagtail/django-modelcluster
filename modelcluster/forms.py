@@ -24,7 +24,7 @@ class BaseTransientModelFormSet(BaseModelFormSet):
         # Need to override _construct_form to avoid calling to_python on an empty string PK value
 
         if self.is_bound and i < self.initial_form_count():
-            pk_key = "%s-%s" % (self.add_prefix(i), self.model._meta.pk.name)
+            pk_key = f"{self.add_prefix(i)}-{self.model._meta.pk.name}"
             pk = self.data[pk_key]
             if pk == "":
                 kwargs["instance"] = self.model()
@@ -364,7 +364,7 @@ class ClusterForm(ModelForm, metaclass=ClusterFormMetaclass):
         self.formsets = {}
         for rel_name, formset_class in self.__class__.formsets.items():
             if prefix:
-                formset_prefix = "%s-%s" % (prefix, rel_name)
+                formset_prefix = f"{prefix}-{rel_name}"
             else:
                 formset_prefix = rel_name
 

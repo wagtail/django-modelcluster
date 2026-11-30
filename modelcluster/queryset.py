@@ -167,7 +167,7 @@ def test_gte(model, attribute_name, value):
 
 def test_in(model, attribute_name, value_list):
     field = get_model_field(model, attribute_name)
-    match_values = set(field.to_python(val) for val in value_list)
+    match_values = {field.to_python(val) for val in value_list}
 
     def _test(obj):
         try:
@@ -432,9 +432,9 @@ class FakeQuerySet:
             def test_inner(obj):
                 result = False
                 if connector == Q.AND:
-                    result = all([test(obj) for test in filters])
+                    result = all(test(obj) for test in filters)
                 elif connector == Q.OR:
-                    result = any([test(obj) for test in filters])
+                    result = any(test(obj) for test in filters)
                 else:
                     result = sum([test(obj) for test in filters]) == 1
                 if q_object.negated:
@@ -475,9 +475,7 @@ class FakeQuerySet:
         filters = self._get_filters(*args, **kwargs)
 
         clone = self.get_clone(
-            results=[
-                obj for obj in self.results if all([test(obj) for test in filters])
-            ]
+            results=[obj for obj in self.results if all(test(obj) for test in filters)]
         )
         return clone
 
@@ -486,7 +484,7 @@ class FakeQuerySet:
 
         clone = self.get_clone(
             results=[
-                obj for obj in self.results if not all([test(obj) for test in filters])
+                obj for obj in self.results if not all(test(obj) for test in filters)
             ]
         )
         return clone
@@ -497,15 +495,14 @@ class FakeQuerySet:
 
         if result_count == 0:
             raise self.model.DoesNotExist(
-                "%s matching query does not exist." % self.model._meta.object_name
+                f"{self.model._meta.object_name} matching query does not exist."
             )
         elif result_count == 1:
             for result in clone:
                 return result
         else:
             raise self.model.MultipleObjectsReturned(
-                "get() returned more than one %s -- it returned %s!"
-                % (self.model._meta.object_name, result_count)
+                f"get() returned more than one {self.model._meta.object_name} -- it returned {result_count}!"
             )
 
     def count(self):

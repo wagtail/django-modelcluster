@@ -111,8 +111,8 @@ class SerializeTest(TestCase):
         authors = {}
         categories = {}
         for i in range(1, 6):
-            authors[i] = Author.objects.create(name="Author %d" % i)
-            categories[i] = Category.objects.create(name="Category %d" % i)
+            authors[i] = Author.objects.create(name=f"Author {i}")
+            categories[i] = Category.objects.create(name=f"Category {i}")
 
         article = Article.from_serializable_data(
             {

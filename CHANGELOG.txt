@@ -4,6 +4,7 @@ Changelog
 NEXT (UNRELEASED)
 ~~~~~~~~~~~~~~~~~
 * Removed Python 3.10 support (Storm Heg)
+* Maintenance: update code style to ruff v0.17 standards (Storm Heg)
 
 6.5.1 (30.11.2026)
 ~~~~~~~~~~~~~~~~~~

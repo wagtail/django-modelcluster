@@ -204,7 +204,7 @@ def sort_by_fields(items, fields):
             # as comparing directly with None breaks on python3
             value = extract_field_value(
                 item,
-                key,
+                key,  # noqa: B023 (used immediately below, within the same iteration)
                 pk_only=True,
                 suppress_fielddoesnotexist=True,
                 suppress_nullrelationshipvalueencountered=True,

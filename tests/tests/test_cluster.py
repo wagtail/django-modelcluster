@@ -1510,8 +1510,8 @@ class ClusterTest(TestCase):
 class GetAllChildRelationsTest(TestCase):
     def test_get_all_child_relations(self):
         self.assertEqual(
-            set([rel.name for rel in get_all_child_relations(Restaurant)]),
-            set(["tagged_items", "reviews", "menu_items"]),
+            {rel.name for rel in get_all_child_relations(Restaurant)},
+            {"tagged_items", "reviews", "menu_items"},
         )
 
 
@@ -1669,12 +1669,12 @@ class ParentalM2MTest(TestCase):
         authors_field = Article._meta.get_field("authors")
         self.assertEqual(
             set(authors_field.value_from_object(self.article)),
-            set([self.author_1, self.author_2]),
+            {self.author_1, self.author_2},
         )
         self.article.save()
         self.assertEqual(
             set(authors_field.value_from_object(self.article)),
-            set([self.author_1, self.author_2]),
+            {self.author_1, self.author_2},
         )
 
 

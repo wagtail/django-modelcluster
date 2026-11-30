@@ -149,7 +149,7 @@ class MenuItem(models.Model):
     )
 
     def __str__(self):
-        return "%s - %f" % (self.dish, self.price)
+        return f"{self.dish} - {self.price:f}"
 
 
 class Review(models.Model):
@@ -158,7 +158,7 @@ class Review(models.Model):
     body = models.TextField()
 
     def __str__(self):
-        return "%s on %s" % (self.author, self.place.name)
+        return f"{self.author} on {self.place.name}"
 
 
 class Log(ClusterableModel):
@@ -167,8 +167,8 @@ class Log(ClusterableModel):
 
     def __str__(self):
         if self.time is None:
-            return "[None] %s" % self.data
-        return "[%s] %s" % (self.time.isoformat(), self.data)
+            return f"[None] {self.data}"
+        return f"[{self.time.isoformat()}] {self.data}"
 
 
 class LogCategory(models.Model):
@@ -298,7 +298,7 @@ class Person(ClusterableModel):
     @property
     def primary_house(self):
         # Assume business logic forces every person to have at least one house.
-        return sorted(self.houses.all(), key=lambda house: -house.rooms.count())[0]
+        return max(self.houses.all(), key=lambda house: house.rooms.count())
 
     @property
     def all_houses(self):

@@ -109,7 +109,7 @@ def model_from_serializable_data(model, data, check_fks=True, strict_fks=False):
                             kwargs[field.attname] = None
 
                         else:
-                            raise Exception(
+                            raise Exception(  # noqa: TRY002
                                 "can't currently handle on_delete types other than CASCADE, SET_NULL and DO_NOTHING"
                             )
         else:
@@ -329,7 +329,7 @@ class ClusterableModel(models.Model):
             child_relation = self._meta.get_field(child_relation)
 
         if not isinstance(child_relation.remote_field, ParentalKey):
-            raise LookupError(
+            raise LookupError(  # noqa: TRY004
                 "copy_child_relation can only be used for relationships defined with a ParentalKey"
             )
 

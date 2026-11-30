@@ -32,12 +32,6 @@ jobs:
     strategy:
       matrix:
         include:
-          - python: "3.10"
-            django: "Django>=4.2,<4.3"
-            taggit: "django-taggit>=2.1.0"
-            database: "postgresql"
-            psycopg: "psycopg2>=2.9.2"
-            experimental: false
           - python: "3.12"
             django: "Django>=5.0,<5.1"
             taggit: "django-taggit>=2.1.0"

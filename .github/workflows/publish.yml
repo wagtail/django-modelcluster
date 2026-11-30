@@ -9,18 +9,24 @@ on:
 permissions:
   contents: read # to fetch code (actions/checkout)
 
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false # never interrupt a release in progress
+
 jobs:
   build_and_publish:
+    name: Build and publish
     runs-on: ubuntu-latest
     environment:
       name: publish
       url: https://pypi.org/project/django-modelcluster
     permissions:
-      id-token: write
+      id-token: write # to authenticate to PyPI via trusted publishing
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Set up Python 3.15
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -35,4 +41,4 @@ jobs:
         run: python -m build
 
       - name: Publish to PyPI
-        uses: pypa/gh-action-pypi-publish@release/v1
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3

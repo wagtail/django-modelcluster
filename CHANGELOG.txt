@@ -6,6 +6,7 @@ NEXT (UNRELEASED)
 * Removed Python 3.10 support (Storm Heg)
 * Removed Django 4.2 support (Storm Heg)
 * Maintenance: update code style to ruff v0.17 standards (Storm Heg)
+* Maintenance: enable zizmor in GitHub Actions workflows (Storm Heg)
 
 6.5.1 (30.11.2026)
 ~~~~~~~~~~~~~~~~~~

@@ -39,3 +39,8 @@ repos:
     hooks:
       - id: prettier
         types_or: [json, yaml, markdown, bash, editorconfig, toml]
+  - repo: https://github.com/zizmorcore/zizmor-pre-commit
+    rev: v1.33.1
+    hooks:
+      - id: zizmor
+        args: [--persona=pedantic]

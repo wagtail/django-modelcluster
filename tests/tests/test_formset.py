@@ -272,9 +272,7 @@ class ChildFormsetTest(TestCase):
         self.assertTrue(band_members_formset.is_valid())
         band_members_formset.save()
 
-        self.assertEqual(
-            1, BandMember.objects.filter(name="John Lennon").count()
-        )
+        self.assertEqual(1, BandMember.objects.filter(name="John Lennon").count())
 
     def test_max_num_ignored_in_validation_when_validate_max_false(self):
         BandMembersFormset = childformset_factory(Band, BandMember, max_num=2)

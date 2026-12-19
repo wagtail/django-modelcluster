@@ -104,12 +104,15 @@ def get_model_field(model, name):
                         to_field=field_name,
                     )
                 )
-        try:
-            field = subject_model._meta.get_field(field_name)
-        except FieldDoesNotExist:
-            if field_name.endswith("_id"):
-                field = subject_model._meta.get_field(field_name[:-3]).target_field
-            raise
+        if field_name == "pk" and subject_model._meta.pk is not None:
+            field = subject_model._meta.pk
+        else:
+            try:
+                field = subject_model._meta.get_field(field_name)
+            except FieldDoesNotExist:
+                if field_name.endswith("_id"):
+                    field = subject_model._meta.get_field(field_name[:-3]).target_field
+                raise
 
     field.traversals = tuple(traversals)
     return field

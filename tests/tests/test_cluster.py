@@ -4,12 +4,13 @@ import datetime
 import itertools
 
 from django.test import TestCase
-from django.db import IntegrityError
+from django.test.utils import isolate_apps
+from django.db import IntegrityError, models
 from django.db.models import Prefetch, Q
 
 from modelcluster.models import get_all_child_relations
 from modelcluster.queryset import FakeQuerySet
-from modelcluster.utils import ManyToManyTraversalError
+from modelcluster.utils import ManyToManyTraversalError, get_model_field
 
 from tests.models import (
     Band,
@@ -445,6 +446,110 @@ class ClusterTest(TestCase):
 
         # Filtering or ordering after using values() should not raise an error
         beatles.members.values("name").filter(name__contains="n").order_by("name")
+
+    def test_pk_lookup(self):
+        self.assertIs(get_model_field(BandMember, "pk"), BandMember._meta.pk)
+
+        # Unsaved members have pk=None
+        beatles = Band(
+            name="The Beatles",
+            members=[
+                BandMember(
+                    name="John Lennon", favourite_restaurant=self.strawberry_fields
+                ),
+                BandMember(
+                    name="Paul McCartney",
+                    favourite_restaurant=self.the_yellow_submarine,
+                ),
+                BandMember(name="George Harrison"),
+            ],
+        )
+
+        self.assertEqual(
+            list(beatles.members.all().values_list("pk")),
+            [(None,), (None,), (None,)],
+        )
+        self.assertEqual(
+            list(beatles.members.all().values_list("pk", flat=True)),
+            [None, None, None],
+        )
+        self.assertEqual(
+            list(beatles.members.all().values_list("pk", "name")),
+            [
+                (None, "John Lennon"),
+                (None, "Paul McCartney"),
+                (None, "George Harrison"),
+            ],
+        )
+        self.assertEqual(
+            list(beatles.members.all().values("pk")),
+            [{"pk": None}, {"pk": None}, {"pk": None}],
+        )
+        self.assertEqual(
+            list(
+                beatles.members.all().values_list(
+                    "favourite_restaurant__pk", flat=True
+                )
+            ),
+            [self.strawberry_fields.pk, self.the_yellow_submarine.pk, None],
+        )
+        self.assertEqual(
+            list(
+                beatles.members.all().values_list(
+                    "favourite_restaurant__proprietor__pk", flat=True
+                )
+            ),
+            [self.gordon_ramsay.pk, self.marco_pierre_white.pk, None],
+        )
+
+        # Saved objects wrapped in FakeQuerySet (real non-None PKs)
+        john = BandMember(
+            id=20, name="John Lennon", favourite_restaurant=self.strawberry_fields
+        )
+        paul = BandMember(
+            id=10, name="Paul McCartney", favourite_restaurant=self.the_yellow_submarine
+        )
+        qs = FakeQuerySet(BandMember, [john, paul])
+
+        self.assertEqual(list(qs.values_list("pk")), [(20,), (10,)])
+        self.assertEqual(list(qs.values_list("pk", flat=True)), [20, 10])
+        self.assertEqual(
+            list(qs.values_list("pk", "name")),
+            [(20, "John Lennon"), (10, "Paul McCartney")],
+        )
+        self.assertEqual(list(qs.values("pk")), [{"pk": 20}, {"pk": 10}])
+        self.assertEqual(list(qs.filter(pk=10)), [paul])
+        self.assertEqual(list(qs.filter(pk__in=[10, 99])), [paul])
+        self.assertEqual(
+            list(qs.filter(favourite_restaurant__pk=self.the_yellow_submarine.pk)),
+            [paul],
+        )
+        self.assertEqual(list(qs.order_by("pk")), [paul, john])
+
+    @isolate_apps("tests")
+    def test_pk_lookup_custom_primary_key(self):
+        class CustomPKModel(models.Model):
+            code = models.CharField(max_length=20, primary_key=True)
+            label = models.CharField(max_length=50)
+
+            class Meta:
+                app_label = "tests"
+
+        self.assertIs(
+            get_model_field(CustomPKModel, "pk"),
+            CustomPKModel._meta.get_field("code"),
+        )
+
+        item_b = CustomPKModel(code="beta", label="Second")
+        item_a = CustomPKModel(code="alpha", label="First")
+        qs = FakeQuerySet(CustomPKModel, [item_b, item_a])
+
+        self.assertEqual(list(qs.values_list("pk")), [("beta",), ("alpha",)])
+        self.assertEqual(list(qs.values_list("pk", flat=True)), ["beta", "alpha"])
+        self.assertEqual(list(qs.values("pk")), [{"pk": "beta"}, {"pk": "alpha"}])
+        self.assertEqual(list(qs.filter(pk="alpha")), [item_a])
+        self.assertEqual(list(qs.filter(pk__in=["beta"])), [item_b])
+        self.assertEqual(list(qs.order_by("pk")), [item_a, item_b])
 
     def test_related_manager_assignment_ops(self):
         beatles = Band(name="The Beatles")

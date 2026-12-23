@@ -1810,3 +1810,135 @@ class PrefetchRelatedTest(TestCase):
         res = list(query)
         self.assertEqual(query[0], person1)
         self.assertEqual(query[0].houses.count(), 1)
+
+    def test_aggregate(self):
+        from decimal import Decimal
+
+        from django.db.models import Avg, Count, Max, Min, Q, Sum, Variance
+
+        restaurant = Restaurant(
+            name="Chez Test",
+            menu_items=[
+                MenuItem(dish=Dish(name="Soup"), price=Decimal("5.00")),
+                MenuItem(dish=Dish(name="Salad"), price=Decimal("5.00")),
+                MenuItem(dish=Dish(name="Steak"), price=Decimal("20.00")),
+            ],
+        )
+
+        # Multiple standard aggregates (keyword aliases + Decimal preservation)
+        result = restaurant.menu_items.aggregate(
+            total_items=Count("*"),
+            price_count=Count("price"),
+            distinct_prices=Count("price", distinct=True),
+            total_price=Sum("price"),
+            distinct_sum=Sum("price", distinct=True),
+            avg_price=Avg("price"),
+            distinct_avg=Avg("price", distinct=True),
+            min_price=Min("price"),
+            max_price=Max("price"),
+        )
+        self.assertEqual(
+            result,
+            {
+                "total_items": 3,
+                "price_count": 3,
+                "distinct_prices": 2,
+                "total_price": Decimal("30.00"),
+                "distinct_sum": Decimal("25.00"),
+                "avg_price": Decimal("10.00"),
+                "distinct_avg": Decimal("12.50"),
+                "min_price": Decimal("5.00"),
+                "max_price": Decimal("20.00"),
+            },
+        )
+
+        # Positional aliases match Django defaults
+        self.assertEqual(
+            restaurant.menu_items.aggregate(Count("price"), Sum("price")),
+            {"price__count": 3, "price__sum": Decimal("30.00")},
+        )
+
+        # filter=Q(...) support
+        self.assertEqual(
+            restaurant.menu_items.aggregate(
+                expensive_count=Count("price", filter=Q(price__gte=Decimal("10.00"))),
+                expensive_sum=Sum("price", filter=Q(price__gte=Decimal("10.00"))),
+            ),
+            {"expensive_count": 1, "expensive_sum": Decimal("20.00")},
+        )
+
+        # Empty queryset & default handling
+        empty = restaurant.menu_items.none()
+        self.assertEqual(
+            empty.aggregate(
+                total=Count("*"),
+                sum_none=Sum("price"),
+                sum_default=Sum("price", default=Decimal("0.00")),
+                avg_none=Avg("price"),
+                min_none=Min("price"),
+                max_none=Max("price"),
+            ),
+            {
+                "total": 0,
+                "sum_none": None,
+                "sum_default": Decimal("0.00"),
+                "avg_none": None,
+                "min_none": None,
+                "max_none": None,
+            },
+        )
+
+        # None values skipped, pk lookup, and double-underscore traversal
+        band = Band(
+            name="The Beatles",
+            albums=[
+                Album(
+                    name="A1", sort_order=1, label=RecordLabel(name="Apple", range=10)
+                ),
+                Album(
+                    name="A2", sort_order=None, label=RecordLabel(name="EMI", range=20)
+                ),
+                Album(name="A3", sort_order=3, label=None),
+            ],
+        )
+        self.assertEqual(
+            band.albums.aggregate(
+                all_count=Count("*"),
+                order_count=Count("sort_order"),
+                order_sum=Sum("sort_order"),
+                order_avg=Avg("sort_order"),
+                label_range_sum=Sum("label__range"),
+                label_range_max=Max("label__range"),
+            ),
+            {
+                "all_count": 3,
+                "order_count": 2,
+                "order_sum": 4,
+                "order_avg": 2.0,
+                "label_range_sum": 30,
+                "label_range_max": 20,
+            },
+        )
+
+        # Saved pk lookup
+        p1 = Person.objects.create(name="Alice")
+        p2 = Person.objects.create(name="Bob")
+        h1 = House.objects.create(name="H1", address="1 St", owner=p1)
+        h2 = House.objects.create(name="H2", address="2 St", owner=p1)
+        person_qs = FakeQuerySet(House, [h1, h2])
+        self.assertEqual(
+            person_qs.aggregate(min_pk=Min("pk"), max_pk=Max("pk")),
+            {"min_pk": min(h1.pk, h2.pk), "max_pk": max(h1.pk, h2.pk)},
+        )
+
+        # Non-expression argument raises TypeError
+        with self.assertRaises(TypeError):
+            restaurant.menu_items.aggregate("price")
+
+        # Positional aggregate without default_alias raises TypeError
+        with self.assertRaises(TypeError):
+            restaurant.menu_items.aggregate(Count("*"))
+
+        # Unsupported aggregate class raises NotImplementedError
+        with self.assertRaises(NotImplementedError):
+            restaurant.menu_items.aggregate(v=Variance("price"))

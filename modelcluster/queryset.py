@@ -3,7 +3,19 @@ from __future__ import unicode_literals
 import re
 
 from django.core.exceptions import FieldDoesNotExist
-from django.db.models import Model, Q, prefetch_related_objects
+from django.db.models import (
+    Avg,
+    Count,
+    F,
+    Max,
+    Min,
+    Model,
+    Q,
+    Sum,
+    Value,
+    prefetch_related_objects,
+)
+from django.db.models.expressions import Col, Star
 
 from modelcluster.utils import (
     NullRelationshipValueEncountered,
@@ -591,6 +603,124 @@ class FakeQuerySet(object):
         Return an empty QuerySet.
         """
         return self.get_clone(results=[])
+
+    def _compute_aggregate(self, agg):
+        if not isinstance(agg, (Count, Sum, Avg, Min, Max)):
+            raise NotImplementedError(
+                f"FakeQuerySet.aggregate() does not support {type(agg).__name__}."
+            )
+
+        if agg.filter is not None:
+            agg_filter = agg.filter
+            if not isinstance(agg_filter, Q) and hasattr(
+                agg_filter, "source_expressions"
+            ):
+                agg_filter = agg_filter.source_expressions[0]
+            qs = self.filter(agg_filter)
+        else:
+            qs = self
+
+        source = agg.source_expressions[0] if agg.source_expressions else None
+        is_star = (
+            source == "*"
+            or isinstance(source, Star)
+            or (isinstance(source, Value) and source.value == "*")
+        )
+
+        default = getattr(agg, "default", None)
+        if isinstance(default, Value):
+            default = default.value
+
+        if isinstance(agg, Count) and is_star:
+            count = len(qs.results)
+            if count == 0 and default is not None:
+                return default
+            return count
+
+        if isinstance(source, F):
+            field_name = source.name
+        elif isinstance(source, Col):
+            field_name = source.target.name
+        elif isinstance(source, str):
+            field_name = source
+        else:
+            raise NotImplementedError(
+                f"FakeQuerySet.aggregate() does not support source expression {source!r}."
+            )
+
+        pk_only = not isinstance(agg, Count)
+        values = [
+            value
+            for obj in qs.results
+            if (
+                value := extract_field_value(
+                    obj,
+                    field_name,
+                    pk_only=pk_only,
+                    suppress_nullrelationshipvalueencountered=True,
+                )
+            )
+            is not None
+        ]
+
+        if getattr(agg, "distinct", False):
+            deduped = []
+            seen = set()
+            unhashable_seen = []
+            for value in values:
+                try:
+                    if value not in seen:
+                        seen.add(value)
+                        deduped.append(value)
+                except TypeError:
+                    if value not in unhashable_seen:
+                        unhashable_seen.append(value)
+                        deduped.append(value)
+            values = deduped
+
+        if isinstance(agg, Count):
+            if not values and default is not None:
+                return default
+            return len(values)
+
+        if not values:
+            return default
+
+        if isinstance(agg, Sum):
+            return sum(values[1:], values[0])
+        if isinstance(agg, Avg):
+            return sum(values[1:], values[0]) / len(values)
+        if isinstance(agg, Min):
+            return min(values)
+        if isinstance(agg, Max):
+            return max(values)
+
+    def aggregate(self, *args, **kwargs):
+        non_exprs = [
+            arg
+            for arg in (*args, *kwargs.values())
+            if not hasattr(arg, "resolve_expression")
+        ]
+        if non_exprs:
+            raise TypeError(
+                "QuerySet.aggregate() received non-expression(s): %s."
+                % ", ".join(str(arg) for arg in non_exprs)
+            )
+
+        aggregates = {}
+        for arg in args:
+            try:
+                alias = arg.default_alias
+            except (AttributeError, TypeError):
+                raise TypeError("Complex aggregates require an alias")
+            if alias in kwargs or alias in aggregates:
+                raise TypeError(f"The alias '{alias}' conflicts with another argument.")
+            aggregates[alias] = arg
+        aggregates.update(kwargs)
+
+        return {
+            alias: self._compute_aggregate(agg) for alias, agg in aggregates.items()
+        }
 
     # a standard QuerySet will store the results in _result_cache on running the query;
     # this is effectively the same as self.results on a FakeQuerySet, and so we'll make

@@ -221,10 +221,24 @@ class ClusterableModel(models.Model):
         super().save(update_fields=real_update_fields, **kwargs)
 
         for relation in relations_to_commit:
-            getattr(self, relation).commit()
+            manager = getattr(self, relation)
+            if not hasattr(manager, "commit"):
+                raise AttributeError(
+                    f"Cannot commit child relation '{relation}' on {self.__class__.__name__}: "
+                    f"expected a related manager with a 'commit' method, got {type(manager).__name__!r}. "
+                    f"An attribute or property on {self.__class__.__name__} may be shadowing this relation."
+                )
+            manager.commit()
 
         for field in m2m_fields_to_commit:
-            getattr(self, field).commit()
+            manager = getattr(self, field)
+            if not hasattr(manager, "commit"):
+                raise AttributeError(
+                    f"Cannot commit child m2m relation '{field}' on {self.__class__.__name__}: "
+                    f"expected a related manager with a 'commit' method, got {type(manager).__name__!r}. "
+                    f"An attribute or property on {self.__class__.__name__} may be shadowing this relation."
+                )
+            manager.commit()
 
     def serializable_data(self):
         obj = get_serializable_data_for_fields(self)

@@ -298,13 +298,34 @@ class ParentalKey(ForeignKey):
             )
 
         # ParentalKeys must have an accessor name (#49)
-        if self.remote_field.get_accessor_name() == "+":
+        accessor_name = self.remote_field.get_accessor_name()
+        if accessor_name == "+":
             errors.append(
                 checks.Error(
                     "related_name='+' is not allowed on ParentalKey fields",
                     hint="Either change it to a valid name or remove it",
                     obj=self,
                     id="modelcluster.E002",
+                )
+            )
+        elif (
+            isinstance(self.remote_field.model, type)
+            and issubclass(self.remote_field.model, ClusterableModel)
+            and not isinstance(
+                getattr(self.remote_field.model, accessor_name, None),
+                ChildObjectsDescriptor,
+            )
+        ):
+            errors.append(
+                checks.Error(
+                    f"Accessor '{accessor_name}' for ParentalKey '{self.name}' is shadowed "
+                    f"by another attribute on {self.remote_field.model._meta.label}.",
+                    hint=(
+                        "Rename the attribute on the parent model or set a different "
+                        "related_name on the ParentalKey."
+                    ),
+                    obj=self,
+                    id="modelcluster.E003",
                 )
             )
 

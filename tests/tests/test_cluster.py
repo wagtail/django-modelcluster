@@ -1810,3 +1810,52 @@ class PrefetchRelatedTest(TestCase):
         res = list(query)
         self.assertEqual(query[0], person1)
         self.assertEqual(query[0].houses.count(), 1)
+
+    def test_shadowed_child_relation_check_and_save_error(self):
+        from django.db import models as dj_models
+        from django.test.utils import isolate_apps
+        from django.utils.functional import cached_property
+
+        from modelcluster.fields import ParentalKey
+        from modelcluster.models import ClusterableModel
+
+        with isolate_apps("tests"):
+            class ShadowedParent(ClusterableModel):
+                name = dj_models.CharField(max_length=50, default="parent")
+
+                @cached_property
+                def frobnicators(self):
+                    return 42
+
+                class Meta:
+                    app_label = "tests"
+
+            class Frobnicator(dj_models.Model):
+                page = ParentalKey(
+                    ShadowedParent,
+                    related_name="frobnicators",
+                    on_delete=dj_models.CASCADE,
+                )
+
+                class Meta:
+                    app_label = "tests"
+
+            # Re-apply shadowing attribute on the class (as happens with a
+            # mixin, monkey-patch, or subclass shadowing an ancestor relation)
+            ShadowedParent.frobnicators = cached_property(lambda self: 42)
+            ShadowedParent.frobnicators.__set_name__(ShadowedParent, "frobnicators")
+
+            field = Frobnicator._meta.get_field("page")
+            errors = field.check()
+            error_ids = [e.id for e in errors]
+            self.assertIn("modelcluster.E003", error_ids)
+
+            instance = ShadowedParent(name="test")
+            from unittest.mock import patch
+
+            with patch("django.db.models.Model.save"):
+                with self.assertRaisesRegex(
+                    AttributeError,
+                    r"frobnicators.*ShadowedParent.*shadowing",
+                ):
+                    instance.save()

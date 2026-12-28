@@ -1322,6 +1322,27 @@ class ClusterTest(TestCase):
         ]
         self.assertEqual(lists, normal_lists)
 
+    def test_filter_after_prefetch_with_custom_queryset(self):
+        beatles = Band.objects.create(
+            name="The Beatles",
+            members=[BandMember(name="Paul McCartney"), BandMember(name="John Lennon")],
+        )
+        Band.objects.create(name="The Clash", members=[BandMember(name="Paul Simonon")])
+
+        with self.assertNumQueries(2):
+            band = Band.objects.prefetch_related(
+                Prefetch(
+                    "members",
+                    queryset=BandMember.objects.filter(name__startswith="Paul"),
+                )
+            ).get(pk=beatles.pk)
+            self.assertEqual([m.name for m in band.members.all()], ["Paul McCartney"])
+
+        self.assertEqual(
+            [m.name for m in band.members.filter()],
+            ["Paul McCartney"],
+        )
+
     def test_order_by_with_multiple_fields(self):
         beatles = Band(
             name="The Beatles",

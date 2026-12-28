@@ -81,12 +81,8 @@ def create_deferring_foreign_related_manager(related, original_manager_cls):
             return FakeQuerySet(related.related_model, results)
 
         def _apply_rel_filters(self, queryset):
-            # Implemented as empty for compatibility sake
-            # But there is probably a better implementation of this function
-            #
-            # NOTE: _apply_rel_filters() must return a copy of the queryset
-            # to work correctly with prefetch
-            return queryset._next_is_sticky().all()
+            # Keep the parent constraint when filtering a custom prefetched queryset.
+            return original_manager_cls(self.instance)._apply_rel_filters(queryset)
 
         def get_prefetch_querysets(self, instances, querysets=None):
             if querysets and len(querysets) != 1:
